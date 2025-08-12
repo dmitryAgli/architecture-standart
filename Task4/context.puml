@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Container>
+
+title Диаграмма контекста для системы банка "Стандарт"
+top to bottom direction
+AddRelTag("async", $textColor=$ARROW_FONT_COLOR, $lineColor=$ARROW_COLOR, $lineStyle=DashedLine())
+
+Person(client, "Клиент банка", $sprite="person")
+Person(staff_call, "Сотрудник колл-центра", "Консультирует клиентов", $sprite="person")
+Person(ext_staff_call, "Сотрудник колл-центра партнера", "Консультирует клиентов", $sprite="person")
+
+System(bank, "ИТ-платформа банка", "Сервисы и системы банка")
+System_Ext(call, "Система кол-центра партнера", "Функционал кол-центра")
+
+Rel(client, bank, "Получение консультации")
+Rel(staff_call, bank, "Получение данных по ставкам депозита")
+Rel(bank, call, "Перенаправление запроса Клиента на консультацию")
+Rel(ext_staff_call, call, "Получение данных по ставкам депозита")
+
+SHOW_LEGEND()
+@enduml

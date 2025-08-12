@@ -1,0 +1,53 @@
+@startuml
+
+!include <C4/C4_Container>
+
+LAYOUT_TOP_DOWN()
+
+
+' Внешние сущности
+
+Person(user_call, "Сотрудник кол-центра", "Заводит обращение в системе", $sprite="person")
+Person(user_deposit, "Менеджер по депозитам", "Обрабатывает заявку на депозит", $sprite="person")
+Person(user_credit, "Менеджер по кредитам", "Рассчитает ставки по депозитам", $sprite="person")
+Person(user_it, "IT-специалист", "Сопровождение и доработка ИТ-систем", $sprite="person")
+
+  
+' Контейнеры системы
+
+System_Boundary(bank, "ИТ-платформа банка") {
+    
+    Container(abs, "АБС", "Delphi/Oracle", "Автоматизированная банковская система (АБС)")
+    
+    Container(sms, "СМС-шлюз", "", "Шлюз для отправки смс сообщений")
+    
+    Container(cms, "Сайт", "", "")
+
+    Container(internet, "Интернет-банк", "")
+
+    Container(call, "Система кол-центра", "Функционал кол-центра")
+
+}
+
+System_Ext(call_ext, "Внешняя система кол-центра", "Функционал кол-центра")
+
+System_Ext(telecom, "Телеком-оператор", "Оператор по отправке СМС")
+
+
+
+' Потоки данных
+
+Rel(user_call, call, "Создает обращение", "HTTPS")
+Rel(call, abs, "Передает обращение", "HTTPS")
+Rel(user_deposit, abs, "Обрабатывает заявки", "HTTPS")
+Rel(user_credit, abs, "Вносит ставку по депозиту", "HTTPS")
+Rel(abs, sms, "Передача данных", "HTTPS")
+Rel(sms, telecom, "Передача данных", "HTTPS")
+Rel(user_it, abs, "Администрирует ИТ-систему", "HTTPS")
+Rel(user_it, call, "Администрирует ИТ-систему", "HTTPS")
+Rel(user_it, internet, "Администрирует ИТ-систему", "HTTPS")
+Rel(user_it, sms, "Администрирует ИТ-систему", "HTTPS")
+Rel(user_it, cms, "Администрирует ИТ-систему", "HTTPS")
+
+
+@enduml
