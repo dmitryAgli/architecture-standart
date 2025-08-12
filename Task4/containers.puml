@@ -1,0 +1,39 @@
+@startuml
+!include <C4/C4_Container>
+
+title Диаграмма контейнеров для системы банка "Стандарт"
+top to bottom direction
+
+' Внешние сущности
+
+Person(client, "Клиент банка", $sprite="person")
+Person(staff_call, "Сотрудник колл-центра", "Консультирует клиентов", $sprite="person")
+Person(ext_staff_call, "Сотрудник колл-центра партнера", "Консультирует клиентов", $sprite="person")
+
+' Контейнеры системы
+
+System_Boundary(bank, "ИТ-платформа банка") {
+    
+    Container(cbs_db, "База данных АБС", "Oracle", "Хранение данных АБС")
+    
+    Container(call, "Система кол-центра", "React.js + Java Spring Boot", "Функционал кол-центра")
+    
+    Container(call_bd, "База данных кол-центра", "PostgeSQL", "Хранение данных кол-центра")
+    
+}
+
+System_Ext(ext_call, "Система кол-центра партнера", "Функционал кол-центра")
+
+' Потоки данных
+
+Rel(client, call, "Получение консультации")
+Rel(staff_call, call, "Получение данных по ставкам депозита")
+Rel(call, ext_call, "Перенаправление запроса Клиента на консультацию")
+Rel(call, cbs_db, "Получение данных по ставкам депозита", "JDBC")
+Rel(ext_staff_call, ext_call, "Получение данных по ставкам депозита")
+
+Rel(call, call_bd, "", "JDBC")
+Rel(call, ext_call, "Сохранение данных по ставкам депозита", "SFTP")
+
+SHOW_LEGEND()
+@enduml

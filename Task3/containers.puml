@@ -1,0 +1,65 @@
+@startuml
+
+!include <C4/C4_Container>
+
+LAYOUT_TOP_DOWN()
+
+
+' Внешние сущности
+
+Person(client, "Клиент", "Клиент банка", $sprite="person")
+Person(user_call, "Менеджер кол-центра", "Заводит обращение в системе", $sprite="person")
+Person(user_deposit, "Менеджер по депозитам", "Обрабатывает заявку на депозит", $sprite="person")
+Person(user_credit, "Менеджер по кредитам", "Рассчитает ставки по депозитам", $sprite="person")
+
+  
+' Контейнеры системы
+
+System_Boundary(bank, "ИТ-платформа банка") {
+    
+    Container(abs, "АБС", "Delphi", "Десктоп клиент (АБС)")
+    
+    Container(abs_db, "База данных АБС", "Oracle", "Хранение данных АБС")
+    
+    Container(sms, "СМС-шлюз", "", "Шлюз для отправки смс сообщений")
+    
+    Container(cms, "Сайт", "", "")
+
+    Container(call, "Система кол-центра", "React.js + Java Spring Boot", "Функционал кол-центра")
+    
+    Container(call_bd, "База данных Кол-центра", "PostgeSQL", "Хранение данных кол-центра")
+
+    Container(internet, "Интернет-банк", "ASP.NET MVC 4.5")
+    
+    Container(internet_bd, "База данных Интернет-банка", "MS SQL")
+
+}
+
+
+System_Ext(call_ext, "Внешняя система кол-центра", "Функционал кол-центра")
+
+System_Ext(telecom, "Телеком-оператор", "Оператор по отправке СМС")
+
+
+' Потоки данных
+
+Rel(client, cms, "Подает заявку на депозит", "HTTPS")
+Rel(cms, call, "Передает заявку Клиента", "HTTPS")
+Rel(user_call, call, "Обрабатывает заявку Клиента", "HTTPS")
+Rel(call, call_bd, "", "JDBC")
+
+Rel(client, internet, "Подает заявку на депозит", "HTTPS")
+Rel(internet, internet_bd, "", "")
+Rel(internet, sms, "Передает данные для отправки СМС-сообщений", "HTTPS")
+Rel(sms, telecom, "Передает данные для отправки СМС-сообщений", "HTTPS")
+Rel(telecom, client, "СМС-сообщение", "HTTPS")
+Rel(user_deposit, internet, "Подтверждает заявку Клиента", "HTTPS")
+
+Rel(abs, sms, "Передает данные для отправки СМС-сообщений", "HTTPS")
+
+Rel(user_credit, abs, "Выполняет расчет и устанавливает актуальные ставки", "HTTPS")
+Rel(user_deposit, abs, "Просматривает актуальные ставки по депозитам", "HTTPS")
+Rel(abs, abs_db, "", "")
+
+
+@enduml

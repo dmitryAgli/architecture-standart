@@ -1,0 +1,23 @@
+@startuml
+!include <C4/C4_Container>
+
+title Диаграмма контекста для системы банка "Стандарт"
+top to bottom direction
+AddRelTag("async", $textColor=$ARROW_FONT_COLOR, $lineColor=$ARROW_COLOR, $lineStyle=DashedLine())
+
+Person(client, "Клиент", "Клиент банка", $sprite="person")
+Person(user_deposit, "Менеджер по депозитам", "Обрабатывает заявку на депозит", $sprite="person")
+Person(user_credit, "Менеджер по кредитам", "Рассчитает ставки по депозитам", $sprite="person")
+
+System(bank, "ИТ-платформа банка", "Автоматизированная банковская система (АБС)")
+System_Ext(telecom, "Телеком-оператор", "Оператор по отправке СМС")
+System_Ext(call, "Система кол-центра", "Функционал кол-центра")
+
+Rel(client, bank, "Оформление заявки на депозит", "HTTPS")
+Rel(user_deposit, bank, "Обработка заявки на депозит")
+Rel(user_credit, bank, "Вносит ставку по депозиту")
+Rel(bank, telecom, "Передача данных для отправки СМС-сообщений")
+Rel(telecom, client, "Отправка СМС-сообщений")
+
+SHOW_LEGEND()
+@enduml
